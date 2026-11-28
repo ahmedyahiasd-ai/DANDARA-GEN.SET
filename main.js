@@ -219,7 +219,10 @@ const translations = {
     "msg_not_given": "غير مذكور",
     "img_alt": "شعار دندرة Gen.set لصيانة المولدات",
     "menu_open": "فتح القائمة",
-    "menu_close": "إغلاق القائمة"
+    "menu_close": "إغلاق القائمة",
+    "theme_toggle": "تبديل المظهر الداكن / الفاتح",
+    "theme_dark": "مظهر داكن",
+    "theme_light": "مظهر فاتح"
   },
   "en": {
     "skip_link": "Skip to content",
@@ -433,7 +436,10 @@ const translations = {
     "msg_not_given": "Not given",
     "img_alt": "Dandara Gen.set generator maintenance logo",
     "menu_open": "Open menu",
-    "menu_close": "Close menu"
+    "menu_close": "Close menu",
+    "theme_toggle": "Toggle dark / light mode",
+    "theme_dark": "Dark mode",
+    "theme_light": "Light mode"
   }
 };
 
@@ -499,8 +505,6 @@ function setLanguage(lang) {
   const langText = document.getElementById("langText");
   if (langText) langText.textContent = lang === "ar" ? "English" : "العربية";
 
-  const menuBtn = document.getElementById("menuBtn");
-  if (menuBtn) menuBtn.setAttribute("aria-label", t(lang === "ar" ? "menu_open" : "menu_open") || "Menu");
 }
 
 const langToggle = document.getElementById("langToggle");
@@ -511,31 +515,73 @@ if (langToggle) {
 }
 setLanguage(currentLang);
 
-/* ---------- Mobile menu ---------- */
+/* ---------- Theme: dark / light, follows the phone system setting ---------- */
+let currentTheme = "light";
+let themeAuto = true;
+function applyTheme(theme, persist) {
+  currentTheme = theme;
+  document.documentElement.setAttribute("data-theme", theme);
+  if (persist) { try { localStorage.setItem("dandara_genset_theme", theme); } catch (e) {} themeAuto = false; }
+  document.querySelectorAll(".theme-toggle").forEach(function (btn) {
+    const dark = theme === "dark";
+    const icon = dark ? "\u2600\uFE0F" : "\uD83C\uDF19";
+    const label = dark ? (t("theme_light") || "Light mode") : (t("theme_dark") || "Dark mode");
+    const txt = btn.querySelector(".theme-text");
+    if (txt) { if (btn.childNodes[0]) btn.childNodes[0].textContent = icon + " "; txt.textContent = label; }
+    else { btn.textContent = icon; }
+    btn.setAttribute("aria-label", t("theme_toggle") || "Toggle dark / light mode");
+  });
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#081f31" : "#0B3857");
+}
+function initTheme() {
+  let stored = null;
+  try { stored = localStorage.getItem("dandara_genset_theme"); } catch (e) {}
+  if (stored === "dark" || stored === "light") { applyTheme(stored, true); return; }
+  themeAuto = true;
+  const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(dark ? "dark" : "light", false);
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) {
+      if (themeAuto) applyTheme(e.matches ? "dark" : "light", false);
+    });
+  }
+}
+document.querySelectorAll(".theme-toggle").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    applyTheme(currentTheme === "dark" ? "light" : "dark", true);
+  });
+});
+initTheme();
+
+/* ---------- Mobile menu: full-screen overlay ---------- */
 const menuBtn = document.getElementById("menuBtn");
 const navLinks = document.getElementById("navLinks");
+const drawerClose = document.getElementById("drawerClose");
+function openMenu() {
+  if (!navLinks) return;
+  navLinks.classList.add("active");
+  document.body.classList.add("menu-open");
+  if (menuBtn) { menuBtn.textContent = "\u2715"; menuBtn.setAttribute("aria-expanded", "true"); menuBtn.setAttribute("aria-label", t("menu_close") || "Close menu"); }
+  if (drawerClose) drawerClose.focus();
+}
+function closeMenu() {
+  if (!navLinks) return;
+  navLinks.classList.remove("active");
+  document.body.classList.remove("menu-open");
+  if (menuBtn) { menuBtn.textContent = "\u2630"; menuBtn.setAttribute("aria-expanded", "false"); menuBtn.setAttribute("aria-label", t("menu_open") || "Open menu"); }
+}
 if (menuBtn && navLinks) {
   menuBtn.addEventListener("click", function (e) {
     e.stopPropagation();
-    navLinks.classList.toggle("active");
-    const open = navLinks.classList.contains("active");
-    menuBtn.textContent = open ? "✕" : "☰";
-    menuBtn.setAttribute("aria-expanded", String(open));
-    menuBtn.setAttribute("aria-label", t(open ? "menu_close" : "menu_open") || (open ? "Close menu" : "Open menu"));
+    if (navLinks.classList.contains("active")) closeMenu(); else openMenu();
   });
   navLinks.querySelectorAll("a").forEach(function (link) {
-    link.addEventListener("click", function () {
-      navLinks.classList.remove("active");
-      menuBtn.textContent = "☰";
-      menuBtn.setAttribute("aria-expanded", "false");
-    });
+    link.addEventListener("click", closeMenu);
   });
-  document.addEventListener("click", function (e) {
-    if (!navLinks.contains(e.target) && !menuBtn.contains(e.target)) {
-      navLinks.classList.remove("active");
-      menuBtn.textContent = "☰";
-      menuBtn.setAttribute("aria-expanded", "false");
-    }
+  if (drawerClose) drawerClose.addEventListener("click", closeMenu);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMenu();
   });
 }
 

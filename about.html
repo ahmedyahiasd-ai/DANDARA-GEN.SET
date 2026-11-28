@@ -20,7 +20,9 @@
   <meta name="theme-color" content="#0B3857" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&family=Noto+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="color-scheme" content="light dark" />
+  <script>try{var __t=localStorage.getItem("dandara_genset_theme");if(!__t){__t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}document.documentElement.setAttribute("data-theme",__t);}catch(e){}</script>
   <link rel="stylesheet" href="style.css" />
   <script type="application/ld+json">
   {
@@ -55,15 +57,17 @@
       </a>
       <nav aria-label="Main navigation">
         <ul class="nav-links" id="navLinks">
+          <li class="drawer-head"><span class="drawer-title">DANDARA GEN.SET<span data-key="logo_tag">صيانة المولدات</span></span><button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة">✕</button></li>
           <li><a href="index.html" data-key="nav_home">الرئيسية</a></li>
           <li><a href="services.html" data-key="nav_services">الخدمات</a></li>
           <li><a href="buy-sell.html" data-key="nav_buysell">شراء وبيع</a></li>
           <li><a href="about.html" aria-current="page" data-key="nav_about">عن المشروع</a></li>
           <li><a href="contact.html" class="nav-cta" data-key="nav_contact">تواصل معنا</a></li>
           <li><button class="lang-btn" id="langToggle" type="button" aria-label="Switch language">🌐 <span id="langText">English</span></button></li>
+          <li><button class="theme-btn theme-toggle" type="button" aria-label="تبديل المظهر الداكن / الفاتح">🌙 <span class="theme-text">مظهر داكن</span></button></li>
         </ul>
       </nav>
-      <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="navLinks" type="button">☰</button>
+      <div class="header-actions"><button class="theme-btn theme-toggle" id="themeToggle" type="button" aria-label="تبديل المظهر الداكن / الفاتح">🌙</button><button class="menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="navLinks" type="button">☰</button></div>
     </div>
   </header>
 
