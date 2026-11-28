@@ -25,7 +25,7 @@ Vercel (static) or any static host.
 ## Brand
 
 - Navy `#0B3857` · Yellow `#CFC412` · Green `#7AAE26`
-- Phones (WhatsApp & calls): **0118699098** (+249118699098) and **0993747875** (+249993747875)
+- Phones (WhatsApp & calls): **0118699098** (+249118699098), **0993747875** (+249993747875) and **0907922804** (+249907922804)
 
 ## Language
 
